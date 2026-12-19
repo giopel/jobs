@@ -69,6 +69,8 @@ dialog h2{margin:0 0 4px;font-size:1.2rem}
 .acts{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
 .acts .btn{flex:1}
 .auth{max-width:380px;margin:12vh auto 0}
+.auth .ghost{margin-top:12px;border:0;padding:6px 0}
+.auth h2{margin:0 0 4px;font-size:1.2rem}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -94,6 +96,17 @@ dialog h2{margin:0 0 4px;font-size:1.2rem}
         <button class="btn" type="submit" id="signin">Accedi</button>
         <button class="btn sec" type="button" id="signup">Crea account</button>
       </div>
+      <button class="ghost" type="button" id="forgot">Password dimenticata?</button>
+    </form>
+  </section>
+
+  <!-- Nuova password (dal link ricevuto via email) -->
+  <section id="recovery" class="auth card" hidden>
+    <form id="recForm">
+      <h2>Scegli una nuova password</h2>
+      <label for="newPwd">Nuova password (min. 8 caratteri)</label>
+      <input id="newPwd" type="password" autocomplete="new-password" minlength="8" required>
+      <div class="acts"><button class="btn" type="submit">Salva password</button></div>
     </form>
   </section>
 
@@ -154,6 +167,8 @@ dialog h2{margin:0 0 4px;font-size:1.2rem}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
+let recovering = location.hash.includes('type=recovery'); // aperto dal link email di reset
+const linkBroken = location.hash.includes('error_code=');
 const SB = supabase.createClient(
   'https://uxcakwjikvaweslqxsbu.supabase.co',
   'sb_publishable_dvbTf-A7WFWaVoK7JIFyXQ_L2akGlKH' // chiave pubblica: i dati sono protetti dalla RLS
@@ -182,6 +197,7 @@ function errText(e) {
 // ---- Schermate ----
 function setScreen(s) { // 'auth' | 'loading' | 'app'
   $('#auth').hidden = s !== 'auth';
+  $('#recovery').hidden = s !== 'recovery';
   $('#loading').hidden = s !== 'loading';
   const app = s === 'app';
   $('#tabs').hidden = !app; $('#add').hidden = !app; $('#logout').hidden = s === 'auth';
@@ -309,8 +325,27 @@ $('#signup').onclick = async () => {
   if (!data.session) banner('Account creato. Conferma l’email che ti abbiamo inviato, poi accedi.', true);
 };
 
-SB.auth.onAuthStateChange((_ev, session) => {
-  if (session) load(); else { jobs = []; setScreen('auth'); }
+$('#forgot').onclick = async () => {
+  banner('');
+  const email = $('#email').value.trim();
+  if (!email) return banner('Scrivi la tua email, poi tocca "Password dimenticata?".');
+  const { error } = await SB.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  if (error) banner(errText(error));
+  else banner('Se l’email è registrata, riceverai un link per scegliere una nuova password.', true);
+};
+$('#recForm').addEventListener('submit', async e => {
+  e.preventDefault(); banner('');
+  const { error } = await SB.auth.updateUser({ password: $('#newPwd').value });
+  if (error) return banner(errText(error));
+  recovering = false; history.replaceState(null, '', location.pathname);
+  load(); banner('Password aggiornata.', true);
+});
+
+SB.auth.onAuthStateChange((ev, session) => {
+  if (ev === 'PASSWORD_RECOVERY') recovering = true;
+  if (recovering && session) return setScreen('recovery'); // evita che load() copra la schermata
+  if (session) load();
+  else { jobs = []; setScreen('auth'); if (linkBroken) banner('Link scaduto o non valido: richiedi un nuovo reset.'); }
 });
 </script>
 </body>
