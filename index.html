@@ -42,6 +42,20 @@ button.stat{display:block;width:100%;text-align:left;cursor:pointer;color:inheri
 .stat.due{grid-column:1/-1;background:var(--redbg);border-color:var(--red)}
 .stat.due .n,.stat.due .l{color:var(--red)}
 .stat.due .n{font-size:3rem}
+.yearbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:1.25rem}
+.yearbar .ghost{font-size:1.25rem;min-width:44px;min-height:44px}
+.ytot{display:block;width:100%;text-align:left;cursor:pointer;margin-bottom:12px;font-weight:600}
+.months{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:560px){.months{grid-template-columns:repeat(3,1fr)}}
+.mon{display:block;text-align:left;cursor:pointer;color:inherit}
+.mon span{display:block}
+.mon .mn{font-weight:600;margin-bottom:4px}
+.mon .n{font-size:1.75rem;font-weight:600;line-height:1.1}
+.mon .l{color:var(--mut);font-size:.85rem}
+.mon .l.due{color:var(--red);font-weight:600;margin-top:4px}
+.mon .eur{font-weight:600;margin-top:6px}
+.mon.zero{opacity:.55}
+.mon.now{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
 .chips{display:flex;gap:8px;margin:0 0 12px}
 .chip{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--mut)}
 .chip[aria-pressed=true]{background:var(--ac);color:var(--acink);border-color:var(--ac)}
@@ -135,12 +149,24 @@ dialog h2{margin:0 0 4px;font-size:1.2rem}
     <div id="items"></div>
     <div id="empty" class="state" hidden>Nessun lavoro qui. Tocca + per aggiungerne uno.</div>
   </section>
+
+  <!-- Calendario annuale -->
+  <section id="v-cal" hidden>
+    <div class="yearbar">
+      <button class="ghost" id="yPrev" aria-label="Anno precedente">‹</button>
+      <strong id="yLabel"></strong>
+      <button class="ghost" id="yNext" aria-label="Anno successivo">›</button>
+    </div>
+    <button class="card ytot" id="yTot"></button>
+    <div class="months" id="months"></div>
+  </section>
 </div>
 
 <button class="btn fab" id="add" aria-label="Aggiungi lavoro" hidden>+</button>
 <nav id="tabs" hidden><div class="in">
   <button data-v="dash" aria-current="page">Riepilogo</button>
   <button data-v="list">Lavori</button>
+  <button data-v="cal">Anno</button>
 </div></nav>
 
 <dialog id="dlg">
@@ -176,7 +202,10 @@ const SB = supabase.createClient(
   'sb_publishable_dvbTf-A7WFWaVoK7JIFyXQ_L2akGlKH' // chiave pubblica: i dati sono protetti dalla RLS
 );
 const $ = s => document.querySelector(s);
+// period: null | 'YYYY' | 'YYYY-MM'
 let jobs = [], filter = 'all', period = null, view = 'dash', editing = null, delArmed = false;
+let calYear = new Date().getFullYear();
+const MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 
 const pad = n => String(n).padStart(2, '0');
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
@@ -205,6 +234,7 @@ function setScreen(s) { // 'auth' | 'loading' | 'app'
   $('#tabs').hidden = !app; $('#add').hidden = !app; $('#logout').hidden = s === 'auth';
   $('#v-dash').hidden = !app || view !== 'dash';
   $('#v-list').hidden = !app || view !== 'list';
+  $('#v-cal').hidden = !app || view !== 'cal';
 }
 
 function render() {
@@ -220,7 +250,7 @@ function render() {
 
   const list = jobs.filter(j =>
     (filter === 'all' || (filter === 'due' ? j.importo == null : j.importo != null)) &&
-    (!period || j.data.startsWith(period === 'year' ? y : m)));
+    (!period || j.data.startsWith(period)));
   $('#empty').hidden = list.length > 0;
   $('#items').innerHTML = list.map(j => `
     <button class="card job" data-id="${j.id}">
@@ -228,6 +258,17 @@ function render() {
         <span class="p ${j.importo == null ? 'due' : ''}">${j.importo == null ? 'Da pagare' : eur(j.importo)}</span></div>
       <div class="t">${fmt(j.data)} · ${j.ora_inizio.slice(0,5)}–${j.ora_fine.slice(0,5)}${j.data_pagamento ? ' · pagato il ' + fmt(j.data_pagamento) : ''}</div>
     </button>`).join('');
+  // Calendario annuale: giorni (= lavori) e importo ricevuto per mese
+  const cy = String(calYear), ya = jobs.filter(j => j.data.startsWith(cy));
+  $('#yLabel').textContent = cy;
+  $('#yTot').textContent = `Totale ${cy}: ${ya.length} giorni · ${eur(sum(ya))}`;
+  $('#months').innerHTML = MESI.map((nome, i) => {
+    const p = `${cy}-${pad(i + 1)}`, a = jobs.filter(j => j.data.startsWith(p));
+    const due = a.filter(j => j.importo == null).length;
+    return `<button class="card mon ${a.length ? '' : 'zero'} ${p === m ? 'now' : ''}" data-p="${p}">
+      <span class="mn">${nome}</span><span class="n">${a.length}</span><span class="l">giorni</span>
+      <span class="eur">${eur(sum(a))}</span>${due ? `<span class="l due">${due} da pagare</span>` : ''}</button>`;
+  }).join('');
   setScreen('app');
 }
 
@@ -291,12 +332,17 @@ function syncUI() {
   document.querySelectorAll('.chip[data-f]').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === filter));
   document.querySelectorAll('nav button').forEach(x => x.dataset.v === view ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   const pc = $('#period'); pc.hidden = !period;
-  if (period) pc.textContent = (period === 'year' ? 'Anno ' + today().slice(0, 4) : 'Mese corrente') + ' ✕';
+  if (period) pc.textContent = (period.length === 4 ? 'Anno ' + period : MESI[+period.slice(5) - 1] + ' ' + period.slice(0, 4)) + ' ✕';
 }
 function go(p, f) { period = p; filter = f; view = 'list'; syncUI(); render(); }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
-  const [p, f] = b.dataset.go.split(':'); go(p === 'none' ? null : p, f);
+  const [p, f] = b.dataset.go.split(':');
+  go(p === 'none' ? null : p === 'year' ? today().slice(0, 4) : today().slice(0, 7), f);
 });
+$('#yPrev').onclick = () => { calYear--; render(); };
+$('#yNext').onclick = () => { calYear++; render(); };
+$('#yTot').onclick = () => go(String(calYear), 'all');
+$('#months').onclick = e => { const b = e.target.closest('[data-p]'); if (b) go(b.dataset.p, 'all'); };
 document.querySelectorAll('.chip[data-f]').forEach(c => c.onclick = () => { filter = c.dataset.f; syncUI(); render(); });
 $('#period').onclick = () => { period = null; syncUI(); render(); };
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
