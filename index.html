@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Jobs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+// Tema impostato prima del render per evitare lampi
+(function(){var t=localStorage.getItem('jobs.theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;})();
+</script>
+<style>
+:root{--bg:#eef1f4;--sf:#fff;--ink:#1b2733;--mut:#66727f;--line:#d9dfe5;--ac:#2f5d8a;--acink:#fff;--red:#c62828;--redbg:#fdeaea}
+:root[data-theme=dark]{--bg:#12171c;--sf:#1b2229;--ink:#e6ebf0;--mut:#93a0ad;--line:#2b353f;--ac:#7fb0de;--acink:#0d1721;--red:#ff7b7b;--redbg:#3a1f22}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-top:env(safe-area-inset-top)}
+button,input{font:inherit;color:inherit}
+.app{max-width:640px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+h1{font-size:1.5rem;margin:0;font-weight:600;letter-spacing:-.01em}
+.row{display:flex;gap:8px}
+.ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--mut)}
+.ghost:hover{color:var(--ink)}
+.btn{background:var(--ac);color:var(--acink);border:0;border-radius:10px;padding:12px 16px;font-weight:600;cursor:pointer;min-height:44px}
+.btn.sec{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn.danger{background:none;border:1px solid var(--red);color:var(--red)}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat .n{font-size:2.25rem;font-weight:600;line-height:1.1}
+.stat .l{color:var(--mut);font-size:.9rem}
+button.stat{display:block;width:100%;text-align:left;cursor:pointer;color:inherit}
+.stat span{display:block}
+.chips{flex-wrap:wrap}
+.stat .eur{margin-top:8px;font-weight:600;font-size:1.1rem}
+.stat.due{grid-column:1/-1;background:var(--redbg);border-color:var(--red)}
+.stat.due .n,.stat.due .l{color:var(--red)}
+.stat.due .n{font-size:3rem}
+.chips{display:flex;gap:8px;margin:0 0 12px}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--mut)}
+.chip[aria-pressed=true]{background:var(--ac);color:var(--acink);border-color:var(--ac)}
+.job{display:block;width:100%;text-align:left;margin-bottom:8px;cursor:pointer}
+.job .top{display:flex;justify-content:space-between;gap:12px}
+.job .d{font-weight:600}
+.job .t{color:var(--mut);font-size:.9rem}
+.job .p{font-weight:600;white-space:nowrap}
+.job .p.due{color:var(--red)}
+.state{text-align:center;color:var(--mut);padding:40px 16px}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--ac);border-radius:50%;margin:0 auto 12px;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.banner{background:var(--redbg);color:var(--red);border:1px solid var(--red);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.banner.ok{background:var(--sf);color:var(--ink);border-color:var(--line)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);display:flex;justify-content:center}
+nav .in{display:flex;width:100%;max-width:640px}
+nav button{flex:1;background:none;border:0;padding:14px 0;cursor:pointer;color:var(--mut);font-weight:500}
+nav button[aria-current=page]{color:var(--ac);box-shadow:inset 0 2px 0 var(--ac)}
+.fab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;font-size:1.75rem;line-height:1;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+label{display:block;font-size:.9rem;color:var(--mut);margin:12px 0 4px}
+input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--sf);color:var(--ink);width:min(520px,calc(100% - 24px));padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{margin:0 0 4px;font-size:1.2rem}
+.acts{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.acts .btn{flex:1}
+.auth{max-width:380px;margin:12vh auto 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Jobs</h1>
+    <div class="row">
+      <button class="ghost" id="theme" aria-label="Cambia tema">Tema</button>
+      <button class="ghost" id="logout" hidden>Esci</button>
+    </div>
+  </header>
+  <div id="banner" class="banner" hidden role="alert"></div>
+
+  <!-- Accesso -->
+  <section id="auth" class="auth card" hidden>
+    <form id="authForm">
+      <label for="email">Email</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="pwd">Password (min. 8 caratteri)</label>
+      <input id="pwd" type="password" autocomplete="current-password" minlength="8" required>
+      <div class="acts">
+        <button class="btn" type="submit" id="signin">Accedi</button>
+        <button class="btn sec" type="button" id="signup">Crea account</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Caricamento -->
+  <div id="loading" class="state"><div class="spin"></div>Caricamento…</div>
+
+  <!-- Dashboard -->
+  <section id="v-dash" hidden>
+    <div class="stats">
+      <button class="card stat" data-go="year:all"><span class="n" id="sYear">0</span><span class="l">giorni nell'anno</span><span class="eur" id="eYear"></span></button>
+      <button class="card stat" data-go="month:all"><span class="n" id="sMonth">0</span><span class="l">giorni nel mese</span><span class="eur" id="eMonth"></span></button>
+      <button class="card stat due" data-go="none:due"><span class="n" id="sDue">0</span><span class="l">giorni da pagare</span></button>
+    </div>
+  </section>
+
+  <!-- Elenco -->
+  <section id="v-list" hidden>
+    <div class="chips" role="group" aria-label="Filtro">
+      <button class="chip" id="period" aria-pressed="true" hidden></button>
+      <button class="chip" data-f="all" aria-pressed="true">Tutti</button>
+      <button class="chip" data-f="due" aria-pressed="false">Da pagare</button>
+      <button class="chip" data-f="paid" aria-pressed="false">Pagati</button>
+    </div>
+    <div id="items"></div>
+    <div id="empty" class="state" hidden>Nessun lavoro qui. Tocca + per aggiungerne uno.</div>
+  </section>
+</div>
+
+<button class="btn fab" id="add" aria-label="Aggiungi lavoro" hidden>+</button>
+<nav id="tabs" hidden><div class="in">
+  <button data-v="dash" aria-current="page">Riepilogo</button>
+  <button data-v="list">Lavori</button>
+</div></nav>
+
+<dialog id="dlg">
+  <form id="jobForm" method="dialog">
+    <h2 id="dlgTitle">Nuovo lavoro</h2>
+    <div id="formErr" class="banner" hidden role="alert"></div>
+    <label for="fDesc">Descrizione</label>
+    <input id="fDesc" required maxlength="200">
+    <label for="fData">Giorno</label>
+    <input id="fData" type="date" required>
+    <div class="two">
+      <div><label for="fIn">Inizio</label><input id="fIn" type="time" required></div>
+      <div><label for="fOut">Fine</label><input id="fOut" type="time" required></div>
+    </div>
+    <div class="two">
+      <div><label for="fImp">Importo ricevuto (€)</label><input id="fImp" type="number" step="0.01" min="0" inputmode="decimal"></div>
+      <div><label for="fPay">Giorno pagamento</label><input id="fPay" type="date"></div>
+    </div>
+    <div class="acts">
+      <button class="btn" type="submit" id="save">Salva</button>
+      <button class="btn sec" type="button" id="cancel">Annulla</button>
+      <button class="btn danger" type="button" id="del" hidden>Elimina</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SB = supabase.createClient(
+  'https://uxcakwjikvaweslqxsbu.supabase.co',
+  'sb_publishable_dvbTf-A7WFWaVoK7JIFyXQ_L2akGlKH' // chiave pubblica: i dati sono protetti dalla RLS
+);
+const $ = s => document.querySelector(s);
+let jobs = [], filter = 'all', period = null, view = 'dash', editing = null, delArmed = false;
+
+const pad = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur = n => Number(n).toLocaleString('it-IT', {style:'currency', currency:'EUR'});
+const fmt = s => new Date(s + 'T00:00').toLocaleDateString('it-IT', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+
+function banner(text, ok) {
+  const b = $('#banner');
+  b.textContent = text || ''; b.hidden = !text; b.classList.toggle('ok', !!ok);
+}
+function errText(e) {
+  const m = (e && e.message) || '';
+  if (/Invalid login/i.test(m)) return 'Email o password non corretti.';
+  if (/already registered/i.test(m)) return 'Esiste già un account con questa email: accedi.';
+  if (/Failed to fetch|NetworkError/i.test(m)) return 'Nessuna connessione. Controlla la rete e riprova.';
+  return m || 'Errore imprevisto. Riprova.';
+}
+
+// ---- Schermate ----
+function setScreen(s) { // 'auth' | 'loading' | 'app'
+  $('#auth').hidden = s !== 'auth';
+  $('#loading').hidden = s !== 'loading';
+  const app = s === 'app';
+  $('#tabs').hidden = !app; $('#add').hidden = !app; $('#logout').hidden = s === 'auth';
+  $('#v-dash').hidden = !app || view !== 'dash';
+  $('#v-list').hidden = !app || view !== 'list';
+}
+
+function render() {
+  const t = today(), y = t.slice(0, 4), m = t.slice(0, 7);
+  // importo null = da pagare; ogni lavoro conta come un giorno
+  const yr = jobs.filter(j => j.data.startsWith(y)), mo = jobs.filter(j => j.data.startsWith(m));
+  const sum = a => a.reduce((s, j) => s + Number(j.importo || 0), 0); // importo null = non ancora ricevuto
+  $('#sYear').textContent = yr.length;
+  $('#sMonth').textContent = mo.length;
+  $('#eYear').textContent = eur(sum(yr));
+  $('#eMonth').textContent = eur(sum(mo));
+  $('#sDue').textContent = jobs.filter(j => j.importo == null).length;
+
+  const list = jobs.filter(j =>
+    (filter === 'all' || (filter === 'due' ? j.importo == null : j.importo != null)) &&
+    (!period || j.data.startsWith(period === 'year' ? y : m)));
+  $('#empty').hidden = list.length > 0;
+  $('#items').innerHTML = list.map(j => `
+    <button class="card job" data-id="${j.id}">
+      <div class="top"><span class="d">${esc(j.descrizione)}</span>
+        <span class="p ${j.importo == null ? 'due' : ''}">${j.importo == null ? 'Da pagare' : eur(j.importo)}</span></div>
+      <div class="t">${fmt(j.data)} · ${j.ora_inizio.slice(0,5)}–${j.ora_fine.slice(0,5)}${j.data_pagamento ? ' · pagato il ' + fmt(j.data_pagamento) : ''}</div>
+    </button>`).join('');
+  setScreen('app');
+}
+
+async function load() {
+  setScreen('loading'); banner('');
+  const { data, error } = await SB.from('jobs').select('*')
+    .order('data', {ascending:false}).order('ora_inizio', {ascending:false});
+  if (error) { banner('Impossibile caricare i lavori: ' + errText(error)); jobs = []; }
+  else jobs = data;
+  render();
+}
+
+// ---- Form lavoro ----
+function openForm(job) {
+  editing = job || null; delArmed = false;
+  $('#dlgTitle').textContent = job ? 'Modifica lavoro' : 'Nuovo lavoro';
+  $('#fDesc').value = job ? job.descrizione : '';
+  $('#fData').value = job ? job.data : today();
+  $('#fIn').value = job ? job.ora_inizio.slice(0,5) : '';
+  $('#fOut').value = job ? job.ora_fine.slice(0,5) : '';
+  $('#fImp').value = job && job.importo != null ? job.importo : '';
+  $('#fPay').value = job && job.data_pagamento ? job.data_pagamento : '';
+  $('#del').hidden = !job; $('#del').textContent = 'Elimina';
+  $('#formErr').hidden = true;
+  $('#dlg').showModal();
+}
+function formErr(t) { const e = $('#formErr'); e.textContent = t; e.hidden = false; }
+
+$('#jobForm').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const imp = $('#fImp').value, pay = $('#fPay').value;
+  if ($('#fOut').value <= $('#fIn').value) return formErr("L'orario di fine deve essere dopo quello di inizio.");
+  if (pay && imp === '') return formErr('Inserisci l’importo ricevuto oppure svuota il giorno di pagamento.');
+  const row = {
+    descrizione: $('#fDesc').value.trim(), data: $('#fData').value,
+    ora_inizio: $('#fIn').value, ora_fine: $('#fOut').value,
+    importo: imp === '' ? null : Number(imp),
+    data_pagamento: imp === '' ? null : (pay || today())
+  };
+  $('#save').disabled = true;
+  const q = editing ? SB.from('jobs').update(row).eq('id', editing.id) : SB.from('jobs').insert(row);
+  const { error } = await q;
+  $('#save').disabled = false;
+  if (error) return formErr('Salvataggio non riuscito: ' + errText(error));
+  $('#dlg').close(); load();
+});
+$('#cancel').onclick = () => $('#dlg').close();
+$('#del').onclick = async () => {
+  if (!delArmed) { delArmed = true; $('#del').textContent = 'Conferma eliminazione'; return; }
+  const { error } = await SB.from('jobs').delete().eq('id', editing.id);
+  if (error) return formErr('Eliminazione non riuscita: ' + errText(error));
+  $('#dlg').close(); load();
+};
+
+// ---- Eventi UI ----
+$('#add').onclick = () => openForm();
+$('#items').onclick = e => {
+  const b = e.target.closest('.job'); if (b) openForm(jobs.find(j => j.id === b.dataset.id));
+};
+function syncUI() {
+  document.querySelectorAll('.chip[data-f]').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === filter));
+  document.querySelectorAll('nav button').forEach(x => x.dataset.v === view ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
+  const pc = $('#period'); pc.hidden = !period;
+  if (period) pc.textContent = (period === 'year' ? 'Anno ' + today().slice(0, 4) : 'Mese corrente') + ' ✕';
+}
+function go(p, f) { period = p; filter = f; view = 'list'; syncUI(); render(); }
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+  const [p, f] = b.dataset.go.split(':'); go(p === 'none' ? null : p, f);
+});
+document.querySelectorAll('.chip[data-f]').forEach(c => c.onclick = () => { filter = c.dataset.f; syncUI(); render(); });
+$('#period').onclick = () => { period = null; syncUI(); render(); };
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  view = b.dataset.v;
+  if (view === 'list') { period = null; filter = 'all'; } // la tab mostra sempre tutto
+  syncUI(); render();
+});
+$('#theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t; localStorage.setItem('jobs.theme', t);
+};
+$('#logout').onclick = async () => { await SB.auth.signOut(); };
+
+// ---- Autenticazione ----
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault(); banner('');
+  const { error } = await SB.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#pwd').value });
+  if (error) banner(errText(error));
+});
+$('#signup').onclick = async () => {
+  banner('');
+  if (!$('#authForm').reportValidity()) return;
+  const { data, error } = await SB.auth.signUp({
+    email: $('#email').value.trim(), password: $('#pwd').value,
+    options: { emailRedirectTo: location.origin + location.pathname }
+  });
+  if (error) return banner(errText(error));
+  if (!data.session) banner('Account creato. Conferma l’email che ti abbiamo inviato, poi accedi.', true);
+};
+
+SB.auth.onAuthStateChange((_ev, session) => {
+  if (session) load(); else { jobs = []; setScreen('auth'); }
+});
+</script>
+</body>
+</html>
