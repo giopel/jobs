@@ -256,7 +256,7 @@ function render() {
     <button class="card job" data-id="${j.id}">
       <div class="top"><span class="d">${esc(j.descrizione)}</span>
         <span class="p ${j.importo == null ? 'due' : ''}">${j.importo == null ? 'Da pagare' : eur(j.importo)}</span></div>
-      <div class="t">${fmt(j.data)} · ${j.ora_inizio.slice(0,5)}–${j.ora_fine.slice(0,5)}${j.data_pagamento ? ' · pagato il ' + fmt(j.data_pagamento) : ''}</div>
+      <div class="t">${fmt(j.data)} · ${j.ora_inizio==null?'--:--':j.ora_inizio.slice(0,5)} – ${j.ora_fine==null?'--:--':j.ora_fine.slice(0,5)}${j.data_pagamento ? ' · pagato il ' + fmt(j.data_pagamento) : ''}</div>
     </button>`).join('');
   // Calendario annuale: giorni (= lavori) e importo ricevuto per mese
   const cy = String(calYear), ya = jobs.filter(j => j.data.startsWith(cy));
@@ -287,8 +287,8 @@ function openForm(job) {
   $('#dlgTitle').textContent = job ? 'Modifica lavoro' : 'Nuovo lavoro';
   $('#fDesc').value = job ? job.descrizione : '';
   $('#fData').value = job ? job.data : today();
-  $('#fIn').value = job ? job.ora_inizio.slice(0,5) : '';
-  $('#fOut').value = job ? job.ora_fine.slice(0,5) : '';
+  $('#fIn').value = job ? (job.ora_inizio==null?'':job.ora_inizio.slice(0,5) ): '';
+  $('#fOut').value = job ? (job.ora_fine==null?'':job.ora_fine.slice(0,5) ): '';
   $('#fImp').value = job && job.importo != null ? job.importo : '';
   $('#fPay').value = job && job.data_pagamento ? job.data_pagamento : '';
   $('#del').hidden = !job; $('#del').textContent = 'Elimina';
@@ -304,7 +304,8 @@ $('#jobForm').addEventListener('submit', async ev => {
   if (pay && imp === '') return formErr('Inserisci l’importo ricevuto oppure svuota il giorno di pagamento.');
   const row = {
     descrizione: $('#fDesc').value.trim(), data: $('#fData').value,
-    ora_inizio: $('#fIn').value, ora_fine: $('#fOut').value,
+    ora_inizio: $('#fIn').value === "" ? null : $('#fIn').value,
+	ora_fine: $('#fOut').value === "" ? null : $('#fOut').value,
     importo: imp === '' ? null : Number(imp),
     data_pagamento: imp === '' ? null : (pay || today())
   };
