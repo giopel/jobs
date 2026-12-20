@@ -300,7 +300,7 @@ function formErr(t) { const e = $('#formErr'); e.textContent = t; e.hidden = fal
 $('#jobForm').addEventListener('submit', async ev => {
   ev.preventDefault();
   const imp = $('#fImp').value, pay = $('#fPay').value;
-  if ($('#fOut').value <= $('#fIn').value) return formErr("L'orario di fine deve essere dopo quello di inizio.");
+  /*if ($('#fOut').value <= $('#fIn').value) return formErr("L'orario di fine deve essere dopo quello di inizio.");*/
   if (pay && imp === '') return formErr('Inserisci l’importo ricevuto oppure svuota il giorno di pagamento.');
   const row = {
     descrizione: $('#fDesc').value.trim(), data: $('#fData').value,
