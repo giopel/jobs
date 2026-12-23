@@ -363,6 +363,7 @@ $('#authForm').addEventListener('submit', async e => {
   const { error } = await SB.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#pwd').value });
   if (error) banner(errText(error));
 });
+/*
 $('#signup').onclick = async () => {
   banner('');
   if (!$('#authForm').reportValidity()) return;
@@ -373,6 +374,7 @@ $('#signup').onclick = async () => {
   if (error) return banner(errText(error));
   if (!data.session) banner('Account creato. Conferma l’email che ti abbiamo inviato, poi accedi.', true);
 };
+*/
 
 $('#forgot').onclick = async () => {
   banner('');
