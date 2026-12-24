@@ -2,403 +2,475 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<title>Jobs</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<script>
-// Tema impostato prima del render per evitare lampi
-(function(){var t=localStorage.getItem('jobs.theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;})();
-</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HuntingDiary</title>
 <style>
-:root{--bg:#eef1f4;--sf:#fff;--ink:#1b2733;--mut:#66727f;--line:#d9dfe5;--ac:#2f5d8a;--acink:#fff;--red:#c62828;--redbg:#fdeaea}
-:root[data-theme=dark]{--bg:#12171c;--sf:#1b2229;--ink:#e6ebf0;--mut:#93a0ad;--line:#2b353f;--ac:#7fb0de;--acink:#0d1721;--red:#ff7b7b;--redbg:#3a1f22}
+:root{--bg:#eef1f4;--sf:#fff;--ink:#1b2733;--mut:#5d6975;--line:#d9dfe5;--ac:#2f5d8a;--acink:#fff;--err:#c62828;color-scheme:light}
+:root[data-theme=dark]{--bg:#12171c;--sf:#1b2229;--ink:#e6ebf0;--mut:#93a0ad;--line:#2b353f;--ac:#7fb0de;--acink:#0d1721;--err:#ff7b7b;color-scheme:dark}
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;padding-top:env(safe-area-inset-top)}
-button,input{font:inherit;color:inherit}
-.app{max-width:640px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
-h1{font-size:1.5rem;margin:0;font-weight:600;letter-spacing:-.01em}
-.row{display:flex;gap:8px}
-.brand{min-width:0}
-#who{display:block;color:var(--mut);font-size:.85rem;max-width:55vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--mut)}
-.ghost:hover{color:var(--ink)}
-.btn{background:var(--ac);color:var(--acink);border:0;border-radius:10px;padding:12px 16px;font-weight:600;cursor:pointer;min-height:44px}
-.btn.sec{background:none;border:1px solid var(--line);color:var(--ink)}
-.btn.danger{background:none;border:1px solid var(--red);color:var(--red)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'IBM Plex Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,main{max-width:640px;margin:0 auto;padding:0 16px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:16px;padding-bottom:12px}
+main{padding-bottom:140px}
+h1{margin:0 auto 0 0;font-size:1.5rem;font-weight:600;letter-spacing:-.01em}
+h2{font-size:1.2rem;font-weight:600;margin:16px 0 10px}
+h3{font-size:1rem;margin:16px 0 4px}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--sf);padding:10px;min-height:44px}
+button{cursor:pointer;border-radius:10px;padding:10px 16px}
+input,select,textarea{width:100%}
+dialog :is(input,select,textarea){background:var(--bg)}
+#theme,#logout{background:none;color:var(--mut)}
+button.primary{background:var(--ac);color:var(--acink);border-color:var(--ac);font-weight:600}
+button:disabled{opacity:.6;cursor:wait}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.card{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:16px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat .n{font-size:2.25rem;font-weight:600;line-height:1.1}
-.stat .l{color:var(--mut);font-size:.9rem}
-button.stat{display:block;width:100%;text-align:left;cursor:pointer;color:inherit}
-.stat span{display:block}
-.chips{flex-wrap:wrap}
-.stat .eur{margin-top:8px;font-weight:600;font-size:1.1rem}
-.stat.due{grid-column:1/-1;background:var(--redbg);border-color:var(--red)}
-.stat.due .n,.stat.due .l{color:var(--red)}
-.stat.due .n{font-size:3rem}
-.yearbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-size:1.25rem}
-.yearbar .ghost{font-size:1.25rem;min-width:44px;min-height:44px}
-.ytot{display:block;width:100%;text-align:left;cursor:pointer;margin-bottom:12px;font-weight:600}
-.months{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(min-width:560px){.months{grid-template-columns:repeat(3,1fr)}}
-.mon{display:block;text-align:left;cursor:pointer;color:inherit}
-.mon span{display:block}
-.mon .mn{font-weight:600;margin-bottom:4px}
-.mon .n{font-size:1.75rem;font-weight:600;line-height:1.1}
-.mon .l{color:var(--mut);font-size:.85rem}
-.mon .l.due{color:var(--red);font-weight:600;margin-top:4px}
-.mon .eur{font-weight:600;margin-top:6px}
-.mon.zero{opacity:.55}
-.mon.now{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
-.chips{display:flex;gap:8px;margin:0 0 12px}
-.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--mut)}
-.chip[aria-pressed=true]{background:var(--ac);color:var(--acink);border-color:var(--ac)}
-.job{display:block;width:100%;text-align:left;margin-bottom:8px;cursor:pointer}
-.job .top{display:flex;justify-content:space-between;gap:12px}
-.job .d{font-weight:600}
-.job .t{color:var(--mut);font-size:.9rem}
-.job .p{font-weight:600;white-space:nowrap}
-.job .p.due{color:var(--red)}
-.state{text-align:center;color:var(--mut);padding:40px 16px}
-.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--ac);border-radius:50%;margin:0 auto 12px;animation:r .8s linear infinite}
-@keyframes r{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
-.banner{background:var(--redbg);color:var(--red);border:1px solid var(--red);border-radius:10px;padding:10px 12px;margin-bottom:12px}
-.banner.ok{background:var(--sf);color:var(--ink);border-color:var(--line)}
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);display:flex;justify-content:center}
-nav .in{display:flex;width:100%;max-width:640px}
-nav button{flex:1;background:none;border:0;padding:14px 0;cursor:pointer;color:var(--mut);font-weight:500}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:1;display:flex;justify-content:center;background:var(--sf);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:128px;min-width:0;border:0;border-radius:0;background:none;color:var(--mut);padding:14px 0;font-size:.8rem;font-weight:500}
 nav button[aria-current=page]{color:var(--ac);box-shadow:inset 0 2px 0 var(--ac)}
-.fab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;font-size:1.75rem;line-height:1;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-label{display:block;font-size:.9rem;color:var(--mut);margin:12px 0 4px}
-input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:44px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ul{list-style:none;padding:0;margin:0}
+li{display:grid;grid-template-columns:3.5rem 1fr;gap:4px 12px;background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:8px}
+li.plain{grid-template-columns:1fr auto;align-items:center}
+.date{grid-row:span 2;text-align:center;color:var(--mut);font-size:.8rem}
+.date b{display:block;font-size:1.75rem;line-height:1.1;color:var(--ink);font-weight:600}
+.muted{color:var(--mut);font-size:.9rem;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;justify-content:end}
+li .actions button{font-size:.85rem;color:var(--mut);background:none;padding:6px 12px}
+label{display:grid;gap:4px;margin-top:12px;font-size:.9rem;color:var(--mut)}
+label :is(input,select,textarea){font-size:1rem;color:var(--ink)}
+[aria-invalid=true]{border:2px solid var(--err)}
+.error{color:var(--err);font-weight:600}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--sf);color:var(--ink);width:min(520px,calc(100% - 24px));padding:20px}
-dialog::backdrop{background:rgba(0,0,0,.5)}
-dialog h2{margin:0 0 4px;font-size:1.2rem}
-.acts{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
-.acts .btn{flex:1}
-.auth{max-width:380px;margin:12vh auto 0}
-.auth .ghost{margin-top:12px;border:0;padding:6px 0}
-.auth h2{margin:0 0 4px;font-size:1.2rem}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 4px}
+dialog .actions{margin-top:20px}
+dialog .actions button{flex:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--mut);font-size:.9rem}
+.stat b{display:block;font-size:2.25rem;font-weight:600;line-height:1.1;color:var(--ink)}
+.panel{background:var(--sf);border:1px solid var(--line);border-radius:12px;padding:4px 12px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.9rem}
+th,td{text-align:right;vertical-align:baseline;padding:12px 4px;border-bottom:1px solid var(--line)}
+tbody:last-child tr:last-child>*,tfoot tr>*{border-bottom:0}
+th:first-child{text-align:left;width:28%;overflow-wrap:anywhere}
+.days th:first-child{width:46%}
+thead th{font-size:.72rem;color:var(--mut);padding-inline:2px}
+tfoot{font-weight:700}
+button.link{border:0;background:none;min-height:0;padding:.6rem .5rem;margin:-.6rem -.5rem;color:var(--ac);text-decoration:underline;font-weight:600;text-align:left}
+button.fab{position:fixed;right:16px;bottom:calc(72px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;padding:0;border:0;font-size:1.75rem;font-weight:600;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:1}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <div class="brand"><h1>Jobs</h1><span id="who"></span></div>
-    <div class="row">
-      <button class="ghost" id="theme" aria-label="Cambia tema">Tema</button>
-      <button class="ghost" id="logout" hidden>Esci</button>
-    </div>
-  </header>
-  <div id="banner" class="banner" hidden role="alert"></div>
-
-  <!-- Accesso -->
-  <section id="auth" class="auth card" hidden>
-    <form id="authForm">
-      <label for="email">Email</label>
-      <input id="email" type="email" autocomplete="email" required>
-      <label for="pwd">Password (min. 8 caratteri)</label>
-      <input id="pwd" type="password" autocomplete="current-password" minlength="8" required>
-      <div class="acts">
-        <button class="btn" type="submit" id="signin">Accedi</button>
-        <!--button class="btn sec" type="button" id="signup">Crea account</button-->
-      </div>
-      <button class="ghost" type="button" id="forgot">Password dimenticata?</button>
-    </form>
-  </section>
-
-  <!-- Nuova password (dal link ricevuto via email) -->
-  <section id="recovery" class="auth card" hidden>
-    <form id="recForm">
-      <h2>Scegli una nuova password</h2>
-      <label for="newPwd">Nuova password (min. 8 caratteri)</label>
-      <input id="newPwd" type="password" autocomplete="new-password" minlength="8" required>
-      <div class="acts"><button class="btn" type="submit">Salva password</button></div>
-    </form>
-  </section>
-
-  <!-- Caricamento -->
-  <div id="loading" class="state"><div class="spin"></div>Caricamento…</div>
-
-  <!-- Dashboard -->
-  <section id="v-dash" hidden>
-    <div class="stats">
-      <button class="card stat" data-go="year:all"><span class="n" id="sYear">0</span><span class="l">giorni nell'anno</span><span class="eur" id="eYear"></span></button>
-      <button class="card stat" data-go="month:all"><span class="n" id="sMonth">0</span><span class="l">giorni nel mese</span><span class="eur" id="eMonth"></span></button>
-      <button class="card stat due" data-go="none:due"><span class="n" id="sDue">0</span><span class="l">giorni da pagare</span></button>
-    </div>
-  </section>
-
-  <!-- Elenco -->
-  <section id="v-list" hidden>
-    <div class="chips" role="group" aria-label="Filtro">
-      <button class="chip" id="period" aria-pressed="true" hidden></button>
-      <button class="chip" data-f="all" aria-pressed="true">Tutti</button>
-      <button class="chip" data-f="due" aria-pressed="false">Da pagare</button>
-      <button class="chip" data-f="paid" aria-pressed="false">Pagati</button>
-    </div>
-    <div id="items"></div>
-    <div id="empty" class="state" hidden>Nessun lavoro qui. Tocca + per aggiungerne uno.</div>
-  </section>
-
-  <!-- Calendario annuale -->
-  <section id="v-cal" hidden>
-    <div class="yearbar">
-      <button class="ghost" id="yPrev" aria-label="Anno precedente">‹</button>
-      <strong id="yLabel"></strong>
-      <button class="ghost" id="yNext" aria-label="Anno successivo">›</button>
-    </div>
-    <button class="card ytot" id="yTot"></button>
-    <div class="months" id="months"></div>
-  </section>
-</div>
-
-<button class="btn fab" id="add" aria-label="Aggiungi lavoro" hidden>+</button>
-<nav id="tabs" hidden><div class="in">
-  <button data-v="dash" aria-current="page">Riepilogo</button>
-  <button data-v="list">Lavori</button>
-  <button data-v="cal">Calendario</button>
-</div></nav>
-
-<dialog id="dlg">
-  <form id="jobForm" method="dialog">
-    <h2 id="dlgTitle">Nuovo lavoro</h2>
-    <div id="formErr" class="banner" hidden role="alert"></div>
-    <label for="fDesc">Descrizione</label>
-    <input id="fDesc" required maxlength="200">
-    <label for="fData">Giorno</label>
-    <input id="fData" type="date" required>
-    <div class="two">
-      <div><label for="fIn">Inizio</label><input id="fIn" type="time" ></div>
-      <div><label for="fOut">Fine</label><input id="fOut" type="time" ></div>
-    </div>
-    <div class="two">
-      <div><label for="fImp">Importo ricevuto (€)</label><input id="fImp" type="number" step="0.01" min="0" inputmode="decimal"></div>
-      <div><label for="fPay">Giorno pagamento</label><input id="fPay" type="date"></div>
-    </div>
-    <div class="acts">
-      <button class="btn" type="submit" id="save">Salva</button>
-      <button class="btn sec" type="button" id="cancel">Annulla</button>
-      <button class="btn danger" type="button" id="del" hidden>Elimina</button>
-    </div>
-  </form>
-</dialog>
+<header>
+  <h1>HuntingDiary</h1>
+  <button id="theme" type="button" aria-label="Cambia tema">Tema</button>
+  <button id="logout" type="button" hidden>Esci</button>
+  <select id="season" aria-label="Annata venatoria" hidden></select>
+  <nav id="nav" aria-label="Sezioni" hidden></nav>
+</header>
+<main>
+  <p id="status" role="status"></p>
+  <div id="view"></div>
+</main>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-let recovering = location.hash.includes('type=recovery'); // aperto dal link email di reset
-const linkBroken = location.hash.includes('error_code=');
-const SB = supabase.createClient(
-  'https://uxcakwjikvaweslqxsbu.supabase.co',
-  'sb_publishable_dvbTf-A7WFWaVoK7JIFyXQ_L2akGlKH' // chiave pubblica: i dati sono protetti dalla RLS
-);
-const $ = s => document.querySelector(s);
-// period: null | 'YYYY' | 'YYYY-MM'
-let jobs = [], filter = 'all', period = null, view = 'dash', editing = null, delArmed = false;
-let calYear = new Date().getFullYear();
-const MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+'use strict';
+// CONFIGURA: Project Settings > API. La chiave anon è pubblica; la protezione è la RLS.
+const SUPABASE_URL = 'https://dwaydmyybziwfkstqfhb.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_A5ubjswcwZxUyMY-Br2-pw_jc2c91Jc';
 
-const pad = n => String(n).padStart(2, '0');
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; };
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const eur = n => Number(n).toLocaleString('it-IT', {style:'currency', currency:'EUR'});
-const fmt = s => new Date(s + 'T00:00').toLocaleDateString('it-IT', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+const $ = id => document.getElementById(id);
+// Solo textContent/append: nessun innerHTML con dati utente (XSS)
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs))
+    if (k.startsWith('on')) el[k] = v;
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+  el.append(...kids.flat().filter(x => x != null && x !== false));
+  return el;
+};
+const today = () => new Date().toLocaleDateString('sv');
+const fmtDate = d => d.split('-').reverse().join('/');
+const euro = n => Number(n).toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
 
-function banner(text, ok) {
-  const b = $('#banner');
-  b.textContent = text || ''; b.hidden = !text; b.classList.toggle('ok', !!ok);
-}
-function errText(e) {
-  const m = (e && e.message) || '';
-  if (/Invalid login/i.test(m)) return 'Email o password non corretti.';
-  if (/already registered/i.test(m)) return 'Esiste già un account con questa email: accedi.';
-  if (/Failed to fetch|NetworkError/i.test(m)) return 'Nessuna connessione. Controlla la rete e riprova.';
-  return m || 'Errore imprevisto. Riprova.';
-}
+/* ---- logica pura ---- */
+const inSeason = (rows, s) => s ? rows.filter(r => r.data >= s.data_inizio && r.data <= s.data_fine) : rows;
+const stats = (rows, species) => {
+  const per = new Map();
+  for (const r of rows) {
+    if (r.selvatico_id == null) continue;
+    const x = per.get(r.selvatico_id) || { rec: 0, persi: 0, giorni: new Set() };
+    x.rec += r.recuperati; x.persi += r.persi; x.giorni.add(r.data);
+    per.set(r.selvatico_id, x);
+  }
+  return {
+    days: new Set(rows.map(r => r.data)).size,
+    species: [...per].map(([id, x]) => ({
+      id, nome: species.find(s => s.id === id)?.nome ?? '?', rec: x.rec, persi: x.persi, giorni: x.giorni.size
+    })).sort((a, b) => b.rec - a.rec || a.nome.localeCompare(b.nome))
+  };
+};
+// Acquisti di cartucce precedenti (solo descrizione): modificabili senza compilare i nuovi campi
+const isLegacy = (v, row) => isAmmo(v) && !!row && isAmmo(row) && !row.marca && AMMO.every(k => v[k] == null);
+const validate = (table, v, row) => {
+  const e = {};
+  for (const f of ENTITIES[table].fields) {
+    if (f.when && (!f.when(v) || (AMMO.includes(f.k) && isLegacy(v, row)))) continue;
+    const x = v[f.k];
+    if (f.required && (x == null || x === '')) e[f.k] = `Compila il campo "${f.label}".`;
+    else if (f.type === 'number' && x != null && (!Number.isFinite(x) || x < f.min || (f.step === 1 && !Number.isInteger(x))))
+      e[f.k] = `"${f.label}": inserisci un numero${f.step === 1 ? ' intero' : ''} da ${f.min} in su.`;
+  }
+  if (table === 'giornate' && !v.selvatico_id && (v.recuperati > 0 || v.persi > 0)) e.selvatico_id = 'Scegli il selvatico oppure metti 0 nei capi.';
+  if (table === 'annate' && v.data_fine && v.data_fine < v.data_inizio) e.data_fine = 'La fine non può precedere l’inizio.';
+  return e;
+};
 
-// ---- Schermate ----
-function setScreen(s) { // 'auth' | 'loading' | 'app'
-  $('#auth').hidden = s !== 'auth';
-  $('#recovery').hidden = s !== 'recovery';
-  $('#loading').hidden = s !== 'loading';
-  const app = s === 'app';
-  $('#tabs').hidden = !app; $('#add').hidden = !app; $('#logout').hidden = s === 'auth';
-  $('#v-dash').hidden = !app || view !== 'dash';
-  $('#v-list').hidden = !app || view !== 'list';
-  $('#v-cal').hidden = !app || view !== 'cal';
-}
+/* ---- definizione entità ---- */
+const F = (k, label, type = 'text', extra = {}) => ({ k, label, type, required: true, ...extra });
+const isAmmo = v => v.tipologia === 'cartucce';
+const AMMO = ['marca', 'modello', 'piombo', 'grammatura'];
+const ENTITIES = {
+  giornate: { title: 'Diario', add: 'Aggiungi giornata', empty: 'Nessuna giornata in questa annata.',
+    fields: [F('data', 'Data', 'date'), F('selvatico_id', 'Selvatico', 'species', { required: false }),
+      F('recuperati', 'Capi recuperati', 'number', { min: 0, step: 1, value: 0 }), F('persi', 'Capi persi', 'number', { min: 0, step: 1, value: 0 }), F('note', 'Note', 'textarea', { required: false })],
+    main: r => r.selvatico_id ? `${db.selvatici.find(s => s.id === r.selvatico_id)?.nome ?? '?'}: ${r.recuperati} recuperati, ${r.persi} persi` : 'Uscita a vuoto',
+    sub: r => r.note },
+  acquisti: { title: 'Acquisti', add: 'Aggiungi acquisto', empty: 'Nessun acquisto in questa annata.',
+    fields: [F('data', 'Data', 'date'), F('negozio', 'Negozio'), F('tipologia', 'Tipologia', 'select', { options: ['cartucce', 'abbigliamento', 'accessori'] }),
+      F('descrizione', 'Descrizione', 'text', { when: v => v.tipologia !== 'cartucce' }),
+      F('marca', 'Marca', 'text', { when: isAmmo }), F('modello', 'Modello', 'text', { when: isAmmo }),
+      F('piombo', 'Piombo', 'text', { when: isAmmo }), F('grammatura', 'Grammatura (g)', 'number', { when: isAmmo, min: 1, step: 0.1 }),
+      F('qta', 'Quantità', 'number', { min: 1, step: 1, value: 1 }), F('costo', 'Costo totale (€)', 'number', { min: 0, step: 0.01 })],
+    main: r => `${r.descrizione}: ${euro(r.costo)}`,
+    sub: r => `${r.negozio}, ${r.tipologia}, quantità ${r.qta}, unitario ${euro(r.costo / r.qta)}` },
+  selvatici: { title: 'Selvatici', add: 'Aggiungi selvatico', empty: 'Aggiungi il primo selvatico per poterlo scegliere nel diario.',
+    fields: [F('nome', 'Nome')], main: r => r.nome },
+  annate: { title: 'Annate', add: 'Aggiungi annata', empty: 'Crea un’annata per filtrare diario e dashboard.',
+    fields: [F('descrizione', 'Descrizione'), F('data_inizio', 'Data inizio', 'date'), F('data_fine', 'Data fine', 'date')],
+    main: r => r.descrizione, sub: r => `dal ${fmtDate(r.data_inizio)} al ${fmtDate(r.data_fine)}` }
+};
 
-function render() {
-  const t = today(), y = t.slice(0, 4), m = t.slice(0, 7);
-  // importo null = da pagare; ogni lavoro conta come un giorno
-  const yr = jobs.filter(j => j.data.startsWith(y)), mo = jobs.filter(j => j.data.startsWith(m));
-  const sum = a => a.reduce((s, j) => s + Number(j.importo || 0), 0); // importo null = non ancora ricevuto
-  $('#sYear').textContent = yr.length;
-  $('#sMonth').textContent = mo.length;
-  $('#eYear').textContent = eur(sum(yr));
-  $('#eMonth').textContent = eur(sum(mo));
-  $('#sDue').textContent = jobs.filter(j => j.importo == null).length;
+/* ---- stato e dati ---- */
+let sb, userId = null, tab = 'dash', seasonId = null;
+let db = { giornate: [], acquisti: [], selvatici: [], annate: [] };
 
-  const list = jobs.filter(j =>
-    (filter === 'all' || (filter === 'due' ? j.importo == null : j.importo != null)) &&
-    (!period || j.data.startsWith(period)));
-  $('#empty').hidden = list.length > 0;
-  $('#items').innerHTML = list.map(j => `
-    <button class="card job" data-id="${j.id}">
-      <div class="top"><span class="d">${esc(j.descrizione)}</span>
-        <span class="p ${j.importo == null ? 'due' : ''}">${j.importo == null ? 'Da pagare' : eur(j.importo)}</span></div>
-      <div class="t">${fmt(j.data)} · ${j.ora_inizio==null?'--:--':j.ora_inizio.slice(0,5)} – ${j.ora_fine==null?'--:--':j.ora_fine.slice(0,5)}${j.data_pagamento ? ' · pagato il ' + fmt(j.data_pagamento) : ''}</div>
-    </button>`).join('');
-  // Calendario annuale: giorni (= lavori) e importo ricevuto per mese
-  const cy = String(calYear), ya = jobs.filter(j => j.data.startsWith(cy));
-  $('#yLabel').textContent = cy;
-  $('#yTot').textContent = `Totale ${cy}: ${ya.length} giorni · ${eur(sum(ya))}`;
-  $('#months').innerHTML = MESI.map((nome, i) => {
-    const p = `${cy}-${pad(i + 1)}`, a = jobs.filter(j => j.data.startsWith(p));
-    const due = a.filter(j => j.importo == null).length;
-    return `<button class="card mon ${a.length ? '' : 'zero'} ${p === m ? 'now' : ''}" data-p="${p}">
-      <span class="mn">${nome}</span><span class="n">${a.length}</span><span class="l">giorni</span>
-      <span class="eur">${eur(sum(a))}</span>${due ? `<span class="l due">${due} da pagare</span>` : ''}</button>`;
-  }).join('');
-  setScreen('app');
+const errText = e => {
+  if (!navigator.onLine || /fetch|network|abort|timeout/i.test(e.message)) return 'Connessione assente o lenta. Controlla la rete e riprova.';
+  return { '23503': 'Selvatico usato nel diario: non può essere eliminato.', '23505': 'Esiste già un selvatico con questo nome.',
+    '23P01': 'Le date si sovrappongono a un’altra annata.' }[e.code] || e.message;
+};
+const check = ({ data, error }) => { if (error) throw error; return data; };
+
+// Supabase restituisce max 1000 righe per richiesta
+async function fetchAll(table) {
+  const rows = [];
+  for (let from = 0; ; from += 1000) {
+    const page = check(await sb.from(table).select('*').order('id').range(from, from + 999));
+    rows.push(...page);
+    if (page.length < 1000) return rows;
+  }
 }
 
 async function load() {
-  setScreen('loading'); banner('');
-  const { data, error } = await SB.from('jobs').select('*')
-    .order('data', {ascending:false}).order('ora_inizio', {ascending:false});
-  if (error) { banner('Impossibile caricare i lavori: ' + errText(error)); jobs = []; }
-  else jobs = data;
-  render();
+  const uid = userId;
+  $('status').textContent = 'Caricamento…'; $('view').replaceChildren();
+  try {
+    const names = Object.keys(db);
+    const res = await Promise.all(names.map(fetchAll));
+    if (uid !== userId) return;
+    names.forEach((n, i) => db[n] = res[i]);
+    $('status').textContent = '';
+    render();
+  } catch (e) {
+    $('status').textContent = '';
+    $('view').replaceChildren(h('p', { class: 'error', role: 'alert' }, errText(e)), h('button', { onclick: load }, 'Riprova'));
+  }
 }
 
-// ---- Form lavoro ----
-function openForm(job) {
-  editing = job || null; delArmed = false;
-  $('#dlgTitle').textContent = job ? 'Modifica lavoro' : 'Nuovo lavoro';
-  $('#fDesc').value = job ? job.descrizione : '';
-  $('#fData').value = job ? job.data : today();
-  $('#fIn').value = job ? (job.ora_inizio==null?'':job.ora_inizio.slice(0,5) ): '';
-  $('#fOut').value = job ? (job.ora_fine==null?'':job.ora_fine.slice(0,5) ): '';
-  $('#fImp').value = job && job.importo != null ? job.importo : '';
-  $('#fPay').value = job && job.data_pagamento ? job.data_pagamento : '';
-  $('#del').hidden = !job; $('#del').textContent = 'Elimina';
-  $('#formErr').hidden = true;
-  $('#dlg').showModal();
+/* ---- viste ---- */
+function render() {
+  const seasons = [...db.annate].sort((a, b) => b.data_inizio.localeCompare(a.data_inizio));
+  // default: annata in corso, altrimenti la più recente
+  if (seasonId !== 0 && !seasons.some(s => s.id === seasonId))
+    seasonId = (seasons.find(s => s.data_inizio <= today() && s.data_fine >= today()) || seasons[0])?.id ?? null;
+  $('season').replaceChildren(h('option', { value: 0 }, 'Tutte le annate'), ...seasons.map(s => h('option', { value: s.id }, s.descrizione)));
+  $('season').value = seasonId ?? 0;
+  $('nav').replaceChildren(...[['dash', 'Dashboard'], ['giornate', 'Diario'], ['acquisti', 'Acquisti'], ['selvatici', 'Selvatici'], ['annate', 'Annate']]
+    .map(([k, t]) => h('button', { 'aria-current': k === tab && 'page', onclick: () => { tab = k; render(); $('nav').querySelector('[aria-current]').focus(); } }, t)));
+  const season = db.annate.find(s => s.id === seasonId);
+  tab === 'dash' ? renderDash(season) : renderList(tab, season);
 }
-function formErr(t) { const e = $('#formErr'); e.textContent = t; e.hidden = false; }
 
-$('#jobForm').addEventListener('submit', async ev => {
-  ev.preventDefault();
-  const imp = $('#fImp').value, pay = $('#fPay').value;
-  /*if ($('#fOut').value <= $('#fIn').value) return formErr("L'orario di fine deve essere dopo quello di inizio.");*/
-  if (pay && imp === '') return formErr('Inserisci l’importo ricevuto oppure svuota il giorno di pagamento.');
-  const row = {
-    descrizione: $('#fDesc').value.trim(), data: $('#fData').value,
-    ora_inizio: $('#fIn').value === "" ? null : $('#fIn').value,
-	ora_fine: $('#fOut').value === "" ? null : $('#fOut').value,
-    importo: imp === '' ? null : Number(imp),
-    data_pagamento: imp === '' ? null : (pay || today())
-  };
-  $('#save').disabled = true;
-  const q = editing ? SB.from('jobs').update(row).eq('id', editing.id) : SB.from('jobs').insert(row);
-  const { error } = await q;
-  $('#save').disabled = false;
-  if (error) return formErr('Salvataggio non riuscito: ' + errText(error));
-  $('#dlg').close(); load();
-});
-$('#cancel').onclick = () => $('#dlg').close();
-$('#del').onclick = async () => {
-  if (!delArmed) { delArmed = true; $('#del').textContent = 'Conferma eliminazione'; return; }
-  const { error } = await SB.from('jobs').delete().eq('id', editing.id);
-  if (error) return formErr('Eliminazione non riuscita: ' + errText(error));
-  $('#dlg').close(); load();
-};
-
-// ---- Eventi UI ----
-$('#add').onclick = () => openForm();
-$('#items').onclick = e => {
-  const b = e.target.closest('.job'); if (b) openForm(jobs.find(j => j.id === b.dataset.id));
-};
-function syncUI() {
-  document.querySelectorAll('.chip[data-f]').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === filter));
-  document.querySelectorAll('nav button').forEach(x => x.dataset.v === view ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
-  const pc = $('#period'); pc.hidden = !period;
-  if (period) pc.textContent = (period.length === 4 ? 'Anno ' + period : MESI[+period.slice(5) - 1] + ' ' + period.slice(0, 4)) + ' ✕';
+function renderDash(season) {
+  const s = stats(inSeason(db.giornate, season), db.selvatici);
+  $('view').replaceChildren(
+    h('button', { type: 'button', class: 'primary fab', 'aria-label': ENTITIES.giornate.add, title: ENTITIES.giornate.add, onclick: () => openForm('giornate') }, '+'),
+    h('div', { class: 'stats' }, [['giorni di caccia', s.days], ['capi totali', s.species.reduce((t, x) => t + x.rec + x.persi, 0)],
+      ['recuperati', s.species.reduce((t, x) => t + x.rec, 0)], ['persi', s.species.reduce((t, x) => t + x.persi, 0)]]
+      .map(([label, n]) => h('div', { class: 'stat' }, h('b', {}, String(n)), label))),
+    h('h2', {}, 'Totali per selvatico'),
+    s.species.length
+      ? h('div', { class: 'panel' }, h('table', {}, h('thead', {}, h('tr', {}, ['Selvatico', 'Recuperati', 'Persi', 'Totale', 'Giorni'].map(t => h('th', { scope: 'col' }, t)))),
+          h('tbody', {}, s.species.map(x => h('tr', {}, h('th', { scope: 'row' }, h('button', { class: 'link', 'aria-haspopup': 'dialog', onclick: () => showSpecies(x) }, x.nome)), h('td', {}, String(x.rec)),
+            h('td', {}, String(x.persi)), h('td', {}, countBtn(x.rec + x.persi, 'capi', () => showDays(x, season?.id ?? 0))), h('td', {}, String(x.giorni)))))))
+      : h('p', { class: 'muted' }, 'Ancora nessun selvatico registrato in questa annata.'));
 }
-function go(p, f) { period = p; filter = f; view = 'list'; syncUI(); render(); }
-document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
-  const [p, f] = b.dataset.go.split(':');
-  go(p === 'none' ? null : p === 'year' ? today().slice(0, 4) : today().slice(0, 7), f);
-});
-$('#yPrev').onclick = () => { calYear--; render(); };
-$('#yNext').onclick = () => { calYear++; render(); };
-$('#yTot').onclick = () => go(String(calYear), 'all');
-$('#months').onclick = e => { const b = e.target.closest('[data-p]'); if (b) go(b.dataset.p, 'all'); };
-document.querySelectorAll('.chip[data-f]').forEach(c => c.onclick = () => { filter = c.dataset.f; syncUI(); render(); });
-$('#period').onclick = () => { period = null; syncUI(); render(); };
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  view = b.dataset.v;
-  if (view === 'list') { period = null; filter = 'all'; } // la tab mostra sempre tutto
-  syncUI(); render();
-});
-$('#theme').onclick = () => {
-  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.dataset.theme = t; localStorage.setItem('jobs.theme', t);
-};
-$('#logout').onclick = async () => { await SB.auth.signOut(); };
 
-// ---- Autenticazione ----
-$('#authForm').addEventListener('submit', async e => {
-  e.preventDefault(); banner('');
-  const { error } = await SB.auth.signInWithPassword({ email: $('#email').value.trim(), password: $('#pwd').value });
-  if (error) banner(errText(error));
-});
-/*
-$('#signup').onclick = async () => {
-  banner('');
-  if (!$('#authForm').reportValidity()) return;
-  const { data, error } = await SB.auth.signUp({
-    email: $('#email').value.trim(), password: $('#pwd').value,
-    options: { emailRedirectTo: location.origin + location.pathname }
+// Righe raggruppate per annata (solo i gruppi non vuoti), dalla più recente
+const seasonGroups = rows => {
+  const groups = [...db.annate].sort((a, b) => b.data_inizio.localeCompare(a.data_inizio))
+    .map(a => [a.descrizione, inSeason(rows, a), a.id]);
+  groups.push(['Fuori annata', rows.filter(r => !db.annate.some(a => inSeason([r], a).length)), -1]);
+  return groups.filter(([, list]) => list.length);
+};
+const countBtn = (n, label, onclick) => n
+  ? h('button', { type: 'button', class: 'link', 'aria-label': `${n} ${label}: elenco giornate`, onclick }, String(n)) : '0';
+
+// Scelta dell'annata nel dettaglio (0 = tutte)
+function seasonPicker(groups, sid, onPick) {
+  const sel = h('select', { id: 'detSeason' }, h('option', { value: 0 }, 'Tutte le annate'),
+    groups.map(([label, , id]) => h('option', { value: id }, label)));
+  sel.value = sid;
+  sel.onchange = () => { onPick(Number(sel.value)); $('detSeason').focus(); };
+  return h('label', {}, 'Annata', sel);
+}
+
+function openDetail(title, body, back) {
+  const dlg = $('dlg');
+  dlg.replaceChildren(h('h2', { id: 'dlgTitle', tabindex: -1 }, title), body,
+    h('div', { class: 'actions' }, back && h('button', { type: 'button', onclick: back }, 'Indietro'),
+      h('button', { type: 'button', onclick: () => dlg.close() }, 'Chiudi')) );
+  if (!dlg.open) dlg.showModal();
+  $('dlgTitle').focus(); dlg.scrollTop = 0;
+}
+
+// Riepilogo per annata, indipendente dal filtro in testata
+function showSpecies(sp, sid = 0) {
+  const all = db.giornate.filter(r => r.selvatico_id === sp.id);
+  const groups = seasonGroups(all);
+  const shown = sid ? groups.filter(g => g[2] === sid) : groups;
+  const rows = shown.flatMap(g => g[1]);
+  const line = (label, list, id) => h('tr', {}, h('th', { scope: 'row' }, label),
+    ['recuperati', 'persi'].map(k => h('td', {}, String(list.reduce((t, r) => t + r[k], 0)))),
+    h('td', {}, countBtn(list.reduce((t, r) => t + r.recuperati + r.persi, 0), 'capi', () => showDays(sp, id, () => showSpecies(sp, sid)))),
+    h('td', {}, String(new Set(list.map(r => r.data)).size)));
+  openDetail(sp.nome, !all.length ? h('p', { class: 'muted' }, 'Nessuna giornata registrata per questo selvatico.') : h('div', {}, seasonPicker(groups, sid, id => showSpecies(sp, id)), h('table', {},
+    h('thead', {}, h('tr', {}, ['Annata', 'Recuperati', 'Persi', 'Totale', 'Giorni'].map(t => h('th', { scope: 'col' }, t)))),
+    h('tbody', {}, shown.map(([label, list, id]) => line(label, list, id))),
+    h('tfoot', {}, line('Totale', rows, sid)))));
+}
+
+// Elenco delle giornate con almeno un capo recuperato (o perso)
+function showDays(sp, sid = 0, back) {
+  const groups = seasonGroups(db.giornate.filter(r => r.selvatico_id === sp.id && r.recuperati + r.persi > 0));
+  const shown = sid ? groups.filter(g => g[2] === sid) : groups;
+  const season = db.annate.find(a => a.id === sid);
+  let all = db.giornate.filter(r => r.selvatico_id === sp.id);
+  if (season) all = inSeason(all, season);
+  else if (sid === -1) all = all.filter(r => !db.annate.some(a => inSeason([r], a).length));
+  const sum = key => all.reduce((t, r) => t + r[key], 0);
+  openDetail(`${sp.nome}: giornate`, h('div', {}, seasonPicker(groups, sid, id => showDays(sp, id, back)),
+    h('p', {}, h('strong', {}, `Totale recuperati: ${sum('recuperati')}, persi: ${sum('persi')}, totale: ${sum('recuperati') + sum('persi')}`)), shown.map(([label, list]) => [
+    h('h3', {}, label),
+    h('table', { class: 'days' },
+      h('thead', {}, h('tr', {}, ['Data', 'Recuperati', 'Persi', 'Totale'].map(t => h('th', { scope: 'col' }, t)))),
+      h('tbody', {}, [...list].sort((a, b) => b.data.localeCompare(a.data)).map(r => h('tr', {},
+        h('th', { scope: 'row' }, fmtDate(r.data), h('div', { class: 'muted' }, r.note || '')),
+        [r.recuperati, r.persi, r.recuperati + r.persi].map(n => h('td', {}, String(n)))))))
+  ]).flat()), back);
+}
+
+function renderList(table, season) {
+  const ent = ENTITIES[table];
+  const dated = table === 'giornate' || table === 'acquisti';
+  let rows = dated ? inSeason(db[table], season) : db[table];
+  const key = dated ? 'data' : table === 'annate' ? 'data_inizio' : 'nome';
+  rows = [...rows].sort((a, b) => table === 'selvatici' ? a[key].localeCompare(b[key]) : b[key].localeCompare(a[key]) || b.id - a.id);
+  $('view').replaceChildren(
+    h('h2', {}, ent.title),
+    h('button', { type: 'button', class: 'primary fab', 'aria-label': ent.add, title: ent.add, onclick: () => openForm(table) }, '+'),
+    table === 'acquisti' && rows.length ? h('p', {}, `Spesa: ${euro(rows.reduce((t, r) => t + Math.round(r.costo * 100), 0) / 100)}`) : '',
+    rows.length ? h('ul', {}, rows.map(r => h('li', { class: !dated && 'plain', },
+      dated && h('div', { class: 'date num' }, h('b', {}, r.data.slice(8)), h('span', {}, `${r.data.slice(5, 7)}/${r.data.slice(2, 4)}`)),
+      h('div', {}, table === 'selvatici'
+        ? h('button', { class: 'link', 'aria-haspopup': 'dialog', onclick: () => showSpecies(r) }, r.nome) : h('strong', {}, ent.main(r)), h('div', { class: 'muted' }, ent.sub?.(r) || '')),
+      h('div', { class: 'actions' },
+        h('button', { onclick: () => openForm(table, r), 'aria-label': `Modifica ${ent.main(r)}` }, 'Modifica'),
+        h('button', { onclick: e => remove(table, r, e.target), 'aria-label': `Elimina ${ent.main(r)}` }, 'Elimina')))))
+      : h('p', { class: 'muted' }, ent.empty));
+}
+
+/* ---- scrittura ---- */
+async function remove(table, row, btn) {
+  if (!confirm(`Eliminare "${ENTITIES[table].main(row)}"?`)) return;
+  btn.disabled = true;
+  try {
+    check(await sb.from(table).delete().eq('id', row.id));
+    db[table] = db[table].filter(r => r.id !== row.id);
+    render(); $('status').textContent = 'Voce eliminata.';
+  } catch (e) { $('status').textContent = errText(e); btn.disabled = false; }
+}
+
+function openForm(table, row) {
+  const ent = ENTITIES[table], dlg = $('dlg'), inputs = {};
+  const fields = ent.fields.map(f => {
+    const a = { name: f.k, required: f.required };
+    let el;
+    if (f.type === 'textarea') el = h('textarea', { ...a, rows: 3, maxlength: 2000 });
+    else if (f.type === 'select') el = h('select', a, f.options.map(o => h('option', { value: o }, o)));
+    else if (f.type === 'species') el = h('select', a, h('option', { value: '' }, 'Nessuno (uscita a vuoto)'),
+      [...db.selvatici].sort((x, y) => x.nome.localeCompare(y.nome)).map(s => h('option', { value: s.id }, s.nome)));
+    else el = h('input', { ...a, type: f.type, min: f.min, step: f.step, maxlength: f.type === 'text' ? 120 : null });
+    el.value = row ? row[f.k] ?? '' : f.value ?? (f.k === 'data' ? today() : el.tagName === 'SELECT' ? el.options[0].value : '');
+    inputs[f.k] = el;
+    return h('label', {}, f.label, el);
   });
-  if (error) return banner(errText(error));
-  if (!data.session) banner('Account creato. Conferma l’email che ti abbiamo inviato, poi accedi.', true);
-};
-*/
+  if (table === 'acquisti') {
+    // Prezzo unitario calcolato, non salvato: il database conserva solo quantità e totale
+    const { qta, costo } = inputs;
+    const unit = h('input', { type: 'number', min: 0, step: 0.01, inputmode: 'decimal' });
+    let fromUnit = false;
+    const sync = () => {
+      const q = Number(qta.value);
+      if (!(q > 0)) return;
+      if (fromUnit) costo.value = unit.value === '' ? '' : (Math.round(unit.value * q * 100) / 100).toFixed(2);
+      else unit.value = costo.value === '' ? '' : (costo.value / q).toFixed(2);
+    };
+    unit.oninput = () => { fromUnit = true; sync(); };
+    costo.oninput = () => { fromUnit = false; sync(); };
+    qta.oninput = sync;
+    sync();
+    fields.splice(-1, 0, h('label', {}, 'Prezzo unitario (€)', unit));
+  }
+  if (table === 'acquisti') {
+    const toggle = () => ent.fields.filter(x => x.when).forEach(x =>
+      inputs[x.k].parentElement.hidden = !x.when({ tipologia: inputs.tipologia.value }));
+    inputs.tipologia.onchange = toggle;
+    toggle();
+    // datalist: propone i valori già usati, ma lascia scriverne di nuovi
+    const suggest = (k, rows = db.acquisti) => {
+      const list = h('datalist', { id: `list-${k}` });
+      const fill = src => list.replaceChildren(...[...new Set(src.map(r => r[k]))]
+        .filter(n => n && n !== 'Non indicato').sort((x, y) => x.localeCompare(y)).map(n => h('option', { value: n })));
+      inputs[k].setAttribute('list', list.id);
+      inputs[k].setAttribute('autocomplete', 'off');
+      fields.push(list);
+      fill(rows);
+      return fill;
+    };
+    suggest('negozio'); suggest('marca');
+    const fillModels = suggest('modello');
+    // i modelli proposti sono quelli della marca scelta (tutti se la marca è nuova o vuota)
+    const byBrand = () => {
+      const brand = inputs.marca.value.trim().toLowerCase();
+      const same = db.acquisti.filter(r => r.marca?.toLowerCase() === brand);
+      fillModels(same.length ? same : db.acquisti);
+    };
+    inputs.marca.oninput = byBrand;
+    byBrand();
+  }
+  const err = h('p', { class: 'error', role: 'alert' });
+  const save = h('button', { class: 'primary' }, 'Salva');
+  const form = h('form', { novalidate: true },
+    h('h2', { id: 'dlgTitle' }, row ? 'Modifica' : ent.add), fields, err,
+    h('div', { class: 'actions' }, h('button', { type: 'button', onclick: () => dlg.close() }, 'Annulla'), save));
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    const v = {};
+    for (const f of ent.fields) {
+      const s = inputs[f.k].value.trim();
+      v[f.k] = s === '' ? null : f.type === 'number' || f.type === 'species' ? Number(s) : s;
+      inputs[f.k].removeAttribute('aria-invalid');
+    }
+    const errors = validate(table, v, row), [bad] = Object.keys(errors);
+    if (bad) { err.textContent = errors[bad]; inputs[bad].setAttribute('aria-invalid', 'true'); inputs[bad].focus(); return; }
+    if (table === 'acquisti') {
+      if (!isAmmo(v)) AMMO.forEach(k => v[k] = null);
+      else v.descrizione = isLegacy(v, row) ? row.descrizione
+        : `${v.marca} ${v.modello}, piombo ${v.piombo}, ${v.grammatura.toLocaleString('it-IT')} g`;
+    }
+    save.disabled = true; save.textContent = 'Salvataggio…'; err.textContent = '';
+    try {
+      const q = row ? sb.from(table).update(v).eq('id', row.id) : sb.from(table).insert(v);
+      const saved = check(await q.select().single());
+      db[table] = [...db[table].filter(r => r.id !== saved.id), saved];
+      dlg.close(); render(); $('status').textContent = 'Voce salvata.';
+    } catch (e) { err.textContent = errText(e); save.disabled = false; save.textContent = 'Salva'; } // i dati restano nel form
+  };
+  dlg.replaceChildren(form);
+  dlg.showModal();
+}
 
-$('#forgot').onclick = async () => {
-  banner('');
-  const email = $('#email').value.trim();
-  if (!email) return banner('Scrivi la tua email, poi tocca "Password dimenticata?".');
-  const { error } = await SB.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-  if (error) banner(errText(error));
-  else banner('Se l’email è registrata, riceverai un link per scegliere una nuova password.', true);
-};
-$('#recForm').addEventListener('submit', async e => {
-  e.preventDefault(); banner('');
-  const { error } = await SB.auth.updateUser({ password: $('#newPwd').value });
-  if (error) return banner(errText(error));
-  recovering = false; history.replaceState(null, '', location.pathname);
-  load(); banner('Password aggiornata.', true);
-});
+/* ---- autenticazione ---- */
+function showLogin() {
+  $('nav').hidden = $('season').hidden = $('logout').hidden = true;
+  $('dlg').close(); $('status').textContent = '';
+  const email = h('input', { type: 'email', autocomplete: 'username', required: true });
+  const pwd = h('input', { type: 'password', autocomplete: 'current-password', required: true });
+  const err = h('p', { class: 'error', role: 'alert' });
+  const btn = h('button', { class: 'primary' }, 'Accedi');
+  $('view').replaceChildren(h('form', { onsubmit: async ev => {
+    ev.preventDefault();
+    btn.disabled = true; err.textContent = '';
+    const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: pwd.value });
+    if (error) { err.textContent = error.code === 'invalid_credentials' ? 'Email o password errate.' : errText(error); btn.disabled = false; }
+  } }, h('h2', {}, 'Accedi'), h('label', {}, 'Email', email), h('label', {}, 'Password', pwd), err, btn));
+}
 
-SB.auth.onAuthStateChange((ev, session) => {
-  $('#who').textContent = session ? session.user.email : '';
-  if (ev === 'PASSWORD_RECOVERY') recovering = true;
-  if (recovering && session) return setScreen('recovery'); // evita che load() copra la schermata
-  if (session) load();
-  else { jobs = []; setScreen('auth'); if (linkBroken) banner('Link scaduto o non valido: richiedi un nuovo reset.'); }
-});
+/* ---- test (?test) ---- */
+function runTests() {
+  const sp = [{ id: 1, nome: 'Fagiano' }];
+  const rows = [{ data: '2026-10-01', selvatico_id: 1, recuperati: 2, persi: 1 }, { data: '2026-10-01', selvatico_id: null, recuperati: 0, persi: 0 }, { data: '2027-03-01', selvatico_id: 1, recuperati: 1, persi: 0 }];
+  const s = { data_inizio: '2026-09-01', data_fine: '2027-01-31' };
+  const cases = {
+    'giorni distinti': stats(rows, sp).days === 2,
+    'capi per selvatico': stats(rows, sp).species[0].rec === 3,
+    'capi persi': stats(rows, sp).species[0].persi === 1,
+    'filtro annata': inSeason(rows, s).length === 2,
+    'estremi inclusi': inSeason([{ data: '2026-09-01' }, { data: '2027-01-31' }], s).length === 2,
+    'capi senza selvatico': !!validate('giornate', { data: '2026-10-01', selvatico_id: null, persi: 1 }).selvatico_id,
+    'qta zero rifiutata': !!validate('acquisti', { qta: 0 }).qta,
+    'date annata invertite': !!validate('annate', { descrizione: 'x', data_inizio: '2027-01-01', data_fine: '2026-01-01' }).data_fine
+  };
+  $('view').replaceChildren(h('h2', {}, 'Test'), h('ul', {}, Object.entries(cases).map(([n, ok]) => h('li', { class: 'plain' }, n, h('b', {}, ok ? 'OK' : 'FALLITO')))));
+}
+
+/* ---- avvio ---- */
+const setTheme = t => document.documentElement.dataset.theme = t;
+let storedTheme;
+try { storedTheme = localStorage.getItem('theme'); } catch {}
+setTheme(storedTheme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+$('theme').onclick = () => {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  setTheme(t); try { localStorage.setItem('theme', t); } catch {}
+};
+
+if (new URLSearchParams(location.search).has('test')) runTests();
+else if (!window.supabase) $('status').textContent = 'Impossibile caricare supabase-js. Controlla la rete e ricarica la pagina.';
+else if (!SUPABASE_URL || !SUPABASE_ANON_KEY) $('status').textContent = 'Inserisci SUPABASE_URL e SUPABASE_ANON_KEY in index.html.';
+else {
+  sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    global: { fetch: (url, o) => fetch(url, { ...o, signal: AbortSignal.timeout(15000) }) }
+  });
+  $('season').onchange = e => { seasonId = Number(e.target.value); render(); };
+  $('logout').onclick = async () => {
+    const { error } = await sb.auth.signOut({ scope: 'local' });
+    if (error) $('status').textContent = errText(error);
+  };
+  sb.auth.onAuthStateChange((event, session) => {
+    const id = session?.user.id ?? null;
+    if (id === userId && event !== 'INITIAL_SESSION') return; // evita ricarichi al refresh token
+    userId = id;
+    // setTimeout: chiamare Supabase dentro il callback causa deadlock
+    setTimeout(() => {
+      if (!id) { db = { giornate: [], acquisti: [], selvatici: [], annate: [] }; seasonId = null; return showLogin(); }
+      $('nav').hidden = $('season').hidden = $('logout').hidden = false;
+      load();
+    });
+  });
+}
 </script>
 </body>
 </html>
